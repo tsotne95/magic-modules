@@ -7028,6 +7028,12 @@ func expandControlPlaneEndpointsConfig(d *schema.ResourceData, isCreate bool) *c
 		ip.ForceSendFields = []string{"Enabled"}
 
 		if !ip.Enabled {
+			// GKE still needs private_endpoint_subnetwork on create when IP endpoints are
+			// disabled (e.g. for single-stack IPv6 clusters). The field is ForceNew, so it is
+			// only sent on create.
+			if v, ok := d.GetOk("private_cluster_config.0.private_endpoint_subnetwork"); ok && isCreate {
+				ip.PrivateEndpointSubnetwork = v.(string)
+			}
 			return &container.ControlPlaneEndpointsConfig{
 				DnsEndpointConfig: dns,
 				IpEndpointsConfig: ip,

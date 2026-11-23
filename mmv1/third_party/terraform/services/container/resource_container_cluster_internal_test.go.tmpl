@@ -1494,6 +1494,26 @@ func TestUnitContainerCluster_expandControlPlaneEndpointsAndManConfig(t *testing
 			isCreate:  true,
 			wantJSON:  `{"dnsEndpointConfig":{"allowExternalTraffic":true,"enableK8sCertsViaDns":false,"enableK8sTokensViaDns":false},"ipEndpointsConfig":{"authorizedNetworksConfig":{},"enablePublicEndpoint":true,"enabled":true,"globalAccess":false,"privateEndpointSubnetwork":""}}`,
 		},
+		"create with ip endpoints disabled sends private_endpoint_subnetwork": {
+			attrs: map[string]string{
+				"id":                       "id",
+				"private_cluster_config.#": "1",
+				"private_cluster_config.0.private_endpoint_subnetwork": "psc-subnet",
+			},
+			rawConfig: cpecRawConfig(cty.NullVal(cty.Bool), cty.False),
+			isCreate:  true,
+			wantJSON:  `{"dnsEndpointConfig":{"enableK8sCertsViaDns":false,"enableK8sTokensViaDns":false},"ipEndpointsConfig":{"enabled":false,"privateEndpointSubnetwork":"psc-subnet"}}`,
+		},
+		"update with ip endpoints disabled omits private_endpoint_subnetwork": {
+			attrs: map[string]string{
+				"id":                       "id",
+				"private_cluster_config.#": "1",
+				"private_cluster_config.0.private_endpoint_subnetwork": "psc-subnet",
+			},
+			rawConfig: cpecRawConfig(cty.NullVal(cty.Bool), cty.False),
+			isCreate:  false,
+			wantJSON:  `{"dnsEndpointConfig":{"enableK8sCertsViaDns":false,"enableK8sTokensViaDns":false},"ipEndpointsConfig":{"enabled":false}}`,
+		},
 		"update with omitted ip_endpoints_config when disabled in state": {
 			attrs: map[string]string{
 				"id": "id",
